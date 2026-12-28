@@ -1,0 +1,201 @@
+/* 模块 8 · 界面样式与响应式 */
+:root {
+  --stage-w: min(92vw, 480px, calc((100vh - 6rem) * 0.8));
+  --ink: #e2e8f0;
+  --line: rgba(148, 163, 184, 0.28);
+  --accent: #38bdf8;
+  --panel: rgba(15, 23, 42, 0.88);
+}
+@supports (height: 100dvh) {
+  :root { --stage-w: min(92vw, 480px, calc((100dvh - 6rem) * 0.8)); }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 0.75rem;
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto auto;
+  align-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  overflow: hidden;
+  color: var(--ink);
+  font: 14px/1.5 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: radial-gradient(circle at 50% 0%, #1e293b 0%, #0b1120 70%);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* HUD：分数 / 关卡 / 生命（纯文本，单行不溢出） */
+#hud {
+  grid-row: 1;
+  width: var(--stage-w);
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.72);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+  font-size: clamp(12px, 2.8vw, 14px);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 画布：按 4:5 等比缩放，宽高同时受视口宽高约束 */
+#game {
+  grid-row: 2;
+  grid-column: 1;
+  display: block;
+  width: var(--stage-w);
+  height: auto;
+  aspect-ratio: 4 / 5;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+  touch-action: none;
+}
+
+/* 面板层：与画布同格重叠，容器不拦截画布点击 */
+#panels {
+  grid-row: 2;
+  grid-column: 1;
+  position: relative;
+  width: var(--stage-w);
+  aspect-ratio: 4 / 5;
+  pointer-events: none;
+  z-index: 2;
+}
+#panel-start, #panel-pause, #panel-over {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(84%, 320px);
+  max-height: 90%;
+  overflow: auto;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  pointer-events: auto;
+  animation: panel-in 0.16s ease-out;
+}
+/* 空面板提示文案，避免与其他模块后续填充内容重复 */
+#panel-pause:empty::before {
+  content: "暂停游戏中";
+  color: #f8fafc;
+  font-size: clamp(18px, 4.5vw, 24px);
+  font-weight: 700;
+}
+#panel-over {
+  font-size: clamp(14px, 3.4vw, 16px);
+  font-weight: 600;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+#panel-start h1, #panel-start h2, #panel-pause h2, #panel-over h2,
+#panel-start strong, #panel-pause strong, #panel-over strong {
+  margin: 0;
+  color: #f8fafc;
+  font-size: clamp(18px, 4.5vw, 24px);
+}
+#panel-start p, #panel-pause p, #panel-over p {
+  margin: 0;
+  color: #94a3b8;
+}
+
+/* 按钮交互态 */
+button, .btn {
+  min-height: 40px;
+  padding: 0.55rem 1.4rem;
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--accent), #0ea5e9);
+  color: #082f49;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease;
+}
+button:hover, .btn:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(56, 189, 248, 0.3);
+}
+button:active, .btn:active { transform: translateY(1px); filter: brightness(0.95); }
+button:focus-visible, .btn:focus-visible { outline: 2px solid #f8fafc; outline-offset: 2px; }
+button:disabled, .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* 开始界面 */
+#panel-start .menu-title {
+  margin: 0;
+  font-size: clamp(26px, 7vw, 36px);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #f8fafc;
+  text-shadow: 0 0 24px rgba(56, 189, 248, 0.45);
+}
+#panel-start .menu-sub { margin: 0; color: #94a3b8; font-size: clamp(12px, 3vw, 14px); }
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: min(100%, 220px);
+}
+#btn-levels {
+  background: rgba(30, 41, 59, 0.9);
+  color: var(--ink);
+  border-color: var(--line);
+}
+#btn-levels:hover {
+  background: rgba(51, 65, 85, 0.95);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+}
+.level-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+  width: 100%;
+}
+.level-list[hidden] { display: none !important; }
+.level-btn {
+  min-height: 36px;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(30, 41, 59, 0.85);
+  color: var(--ink);
+  font-size: clamp(12px, 3vw, 14px);
+}
+.level-btn:hover { border-color: var(--accent); }
+
+@keyframes panel-in {
+  from { opacity: 0; transform: translate(-50%, -48%); }
+  to { opacity: 1; transform: translate(-50%, -50%); }
+}
+
+/* 窄屏适配 */
+@media (max-width: 480px) {
+  :root { --stage-w: min(96vw, 480px, calc((100dvh - 4.5rem) * 0.8)); }
+  body { gap: 0.5rem; padding: 0.5rem; }
+  #hud { padding: 0.45rem 0.6rem; border-radius: 8px; }
+  #panel-start, #panel-pause, #panel-over { padding: 1rem; }
+  button, .btn { width: 100%; min-height: 44px; }
+}
+
+[hidden] { display: none !important; }

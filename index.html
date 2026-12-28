@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>打砖块</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="hud"></div>
+  <canvas id="game"></canvas>
+  <div id="panels">
+    <div id="panel-start" hidden>
+      <h1 class="menu-title">打砖块</h1>
+      <p class="menu-sub" id="start-high">最高分 0</p>
+      <div class="menu-actions">
+        <button type="button" id="btn-new">新游戏</button>
+        <button type="button" id="btn-levels">选择关卡</button>
+      </div>
+      <div id="level-list" class="level-list" hidden></div>
+    </div>
+    <div id="panel-pause" hidden></div>
+    <div id="panel-over" hidden></div>
+  </div>
+
+  <script>window.Breakout = window.Breakout || {};</script>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
